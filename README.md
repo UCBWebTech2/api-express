@@ -4,7 +4,7 @@ API REST con Express y PostgreSQL sobre la base de datos de ejemplo **Sakila**
 
 ## Base de datos
 
-Este proyecto usa **PostgreSQL** cargado con la base de datos de ejemplo **Sakila** (una tienda de alquiler de películas). Sakila trae muchas tablas, pero esta API solo lee y escribe en dos:
+Este proyecto usa **PostgreSQL** cargado con la base de datos de ejemplo **Sakila** (una tienda de alquiler de películas). Sakila trae muchas tablas, pero esta API solo lee y escribe en tres:
 
 ### `film`
 
@@ -21,6 +21,16 @@ Catálogo de películas. Se usa para el listado y la búsqueda por ID. La tabla 
 | `rental_rate` | `numeric(4,2)` | Costo del alquiler |
 | `length` | `smallint` | Duración en minutos |
 | `rating` | `mpaa_rating` | Clasificación (G, PG, PG-13, R, NC-17) |
+
+### `actor`
+
+Actores. CRUD completo (listar, obtener por ID, crear, actualizar, eliminar).
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `actor_id` | `integer` | Identificador único del actor |
+| `first_name` | `varchar(45)` | Nombre |
+| `last_name` | `varchar(45)` | Apellido |
 
 ### `staff`
 
@@ -103,6 +113,66 @@ api-express/
    ```
 
 5. Abrir la documentación interactiva (Swagger) en [http://localhost:3000/api-docs](http://localhost:3000/api-docs).
+
+## Endpoints de películas
+
+Todos requieren autenticación (`Authorization: Bearer <token>`).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/films` | Lista todas las películas |
+| `GET` | `/api/films/:id` | Obtiene una película por ID |
+| `POST` | `/api/films` | Crea una película (`title` y `language_id` obligatorios) |
+| `PUT` | `/api/films/:id` | Actualiza una película existente (reemplazo completo) |
+| `DELETE` | `/api/films/:id` | Elimina una película |
+
+```bash
+# Crear una película
+curl -X POST http://localhost:3000/api/films \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"title":"Mi Película","language_id":1,"rating":"PG-13"}'
+
+# Actualizar una película
+curl -X PUT http://localhost:3000/api/films/1 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"title":"Mi Película Actualizada","language_id":1}'
+
+# Eliminar una película
+curl -X DELETE http://localhost:3000/api/films/1 \
+  -H "Authorization: Bearer <token>"
+```
+
+## Endpoints de actores
+
+Todos requieren autenticación (`Authorization: Bearer <token>`).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/actors` | Lista todos los actores |
+| `GET` | `/api/actors/:id` | Obtiene un actor por ID |
+| `POST` | `/api/actors` | Crea un actor (`first_name` y `last_name` obligatorios) |
+| `PUT` | `/api/actors/:id` | Actualiza un actor existente (reemplazo completo) |
+| `DELETE` | `/api/actors/:id` | Elimina un actor |
+
+```bash
+# Crear un actor
+curl -X POST http://localhost:3000/api/actors \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"first_name":"John","last_name":"Doe"}'
+
+# Actualizar un actor
+curl -X PUT http://localhost:3000/api/actors/1 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"first_name":"John","last_name":"Smith"}'
+
+# Eliminar un actor
+curl -X DELETE http://localhost:3000/api/actors/1 \
+  -H "Authorization: Bearer <token>"
+```
 
 ## Autenticación
 
