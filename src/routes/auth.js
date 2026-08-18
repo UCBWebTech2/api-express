@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const AuthService = require('../services/auth.service');
-const { body, validationResult } = require('express-validator');
+const { body } = require('express-validator');
+const authController = require('../controllers/auth.controller');
 
 /**
  * @swagger
@@ -42,19 +42,7 @@ router.post('/register', // Ruta para registrar un usuario
     body('username').notEmpty().withMessage('El nombre de usuario es obligatorio'),
     body('password').isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres')
 ],
-async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
-    const { username, password } = req.body;
-    try {
-        const result = await AuthService.register(username, password);
-        res.json(result);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-});
+authController.register);
 
 /**
  * @swagger
@@ -83,14 +71,6 @@ async (req, res) => {
  *       500:
  *         description: Error en el servidor
  */
-router.post('/login', async (req, res) => { // Ruta para iniciar sesión
-    const { username, password } = req.body;
-    try {
-        const result = await AuthService.login(username, password);
-        res.json(result);
-    } catch (error) {
-        res.status(401).json({ error: error.message });
-    }
-});
+router.post('/login', authController.login); // Ruta para iniciar sesión
 
 module.exports = router;

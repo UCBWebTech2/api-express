@@ -1,8 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { body, validationResult } = require('express-validator');
-const FilmService = require('../services/film.service');
-const FilmDTO = require('../dto/film.dto'); //* agregar dto
+const { body } = require('express-validator');
+const filmController = require('../controllers/film.controller');
 const authenticateToken = require('../middlewares/auth.middleware'); //middleware
 
 const filmValidators = [
@@ -47,17 +46,7 @@ const filmValidators = [
  *       500:
  *         description: Error interno del servidor
  */
-router.get('/', authenticateToken, async(req, res) =>{ // GET asincrona listar las peliculas
-    try {
-        const films = await FilmService.getAllFilms(); //Llamamos al Services
-
-        // Convertimos a DTO antes de enviar al cliente
-        const filmDTOs = films.map(film => new FilmDTO(film));
-        res.json(filmDTOs);
-    } catch (error) {
-        res.status(500).json({error: error.message }); //error 500
-    }
-});
+router.get('/', authenticateToken, filmController.getAllFilms);
 
 /**
  * @swagger
@@ -85,19 +74,7 @@ router.get('/', authenticateToken, async(req, res) =>{ // GET asincrona listar l
  *       500:
  *         description: Error interno del servidor
  */
-router.get('/:id', authenticateToken, async(req, res) =>{ // GET asincrona con ID cargar pelicula por ID
-    try {
-        const film = await FilmService.getFilmById(req.params.id);
-        if(!film)
-            return res.status(404).json({error:'Pelicula no encontrada'});
-
-        // Convertimos a DTO antes de enviar
-        const filmDTO = new FilmDTO(film);
-        res.json(filmDTO);
-    } catch (error) {
-        res.status(500).json({error: error.message }); //error 500
-    }
-});
+router.get('/:id', authenticateToken, filmController.getFilmById);
 
 /**
  * @swagger
@@ -149,19 +126,7 @@ router.get('/:id', authenticateToken, async(req, res) =>{ // GET asincrona con I
  *       500:
  *         description: Error interno del servidor
  */
-router.post('/', authenticateToken, filmValidators, async (req, res) => { // POST crear una película
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
-    try {
-        const film = await FilmService.createFilm(req.body);
-        const filmDTO = new FilmDTO(film);
-        res.status(201).json(filmDTO);
-    } catch (error) {
-        res.status(500).json({ error: error.message }); //error 500
-    }
-});
+router.post('/', authenticateToken, filmValidators, filmController.createFilm);
 
 /**
  * @swagger
@@ -223,21 +188,7 @@ router.post('/', authenticateToken, filmValidators, async (req, res) => { // POS
  *       500:
  *         description: Error interno del servidor
  */
-router.put('/:id', authenticateToken, filmValidators, async (req, res) => { // PUT actualizar una película
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
-    try {
-        const film = await FilmService.updateFilm(req.params.id, req.body);
-        if (!film)
-            return res.status(404).json({ error: 'Pelicula no encontrada' });
-        const filmDTO = new FilmDTO(film);
-        res.json(filmDTO);
-    } catch (error) {
-        res.status(500).json({ error: error.message }); //error 500
-    }
-});
+router.put('/:id', authenticateToken, filmValidators, filmController.updateFilm);
 
 /**
  * @swagger
@@ -265,15 +216,6 @@ router.put('/:id', authenticateToken, filmValidators, async (req, res) => { // P
  *       500:
  *         description: Error interno del servidor
  */
-router.delete('/:id', authenticateToken, async (req, res) => { // DELETE eliminar una película
-    try {
-        const deleted = await FilmService.deleteFilm(req.params.id);
-        if (!deleted)
-            return res.status(404).json({ error: 'Pelicula no encontrada' });
-        res.status(204).send();
-    } catch (error) {
-        res.status(500).json({ error: error.message }); //error 500
-    }
-});
+router.delete('/:id', authenticateToken, filmController.deleteFilm);
 
 module.exports = router;
