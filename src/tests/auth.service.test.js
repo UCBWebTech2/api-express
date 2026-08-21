@@ -36,7 +36,14 @@ describe('AuthService', () => {
     });
 
     describe('login', () => {
+        const originalExpire = process.env.JWT_TIME_EXPIRE;
+
+        afterEach(() => {
+            process.env.JWT_TIME_EXPIRE = originalExpire;
+        });
+
         it('debería devolver un token si las credenciales son correctas', async () => {
+            process.env.JWT_TIME_EXPIRE = '2h';
             const mockUsername = 'mike';
             const mockPassword = 'Admin.123';
             const mockUser = { staff_id: 1, username: mockUsername, password: 'hashedpassword' };
@@ -49,15 +56,34 @@ describe('AuthService', () => {
 
             const result = await AuthService.login(mockUsername, mockPassword);
 
-            // Verificar que `jwt.sign` se llame correctamente
+            // Verificar que `jwt.sign` se llame correctamente, usando la expiración de JWT_TIME_EXPIRE
             expect(db.query).toHaveBeenCalledWith('SELECT * FROM staff WHERE username = $1', [mockUsername]);
             expect(bcrypt.compare).toHaveBeenCalledWith(mockPassword, mockUser.password);
             expect(jwt.sign).toHaveBeenCalledWith(
                 { id: mockUser.staff_id, username: mockUser.username },
                 process.env.JWT_SECRET,
-                { expiresIn: '1h' }
+                { expiresIn: '2h' }
             );
             expect(result).toEqual({ token: mockToken });
+        });
+
+        it('debería usar 1h por defecto si JWT_TIME_EXPIRE no está definida', async () => {
+            delete process.env.JWT_TIME_EXPIRE;
+            const mockUsername = 'mike';
+            const mockPassword = 'Admin.123';
+            const mockUser = { staff_id: 1, username: mockUsername, password: 'hashedpassword' };
+
+            db.query.mockResolvedValue({ rows: [mockUser] });
+            bcrypt.compare.mockResolvedValue(true);
+            jwt.sign.mockReturnValue('testtoken');
+
+            await AuthService.login(mockUsername, mockPassword);
+
+            expect(jwt.sign).toHaveBeenCalledWith(
+                { id: mockUser.staff_id, username: mockUser.username },
+                process.env.JWT_SECRET,
+                { expiresIn: '1h' }
+            );
         });
 
         it('debería lanzar un error si el usuario no es encontrado', async () => {

@@ -28,7 +28,7 @@ class AuthService {
                 throw new Error('Contraseña incorrecta');
             }
             // Generar el token JWT
-            const token = jwt.sign({ id: user.staff_id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '1h' });
+            const token = jwt.sign({ id: user.staff_id, username: user.username }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_TIME_EXPIRE || '1h' });
             return { token };
         } catch (error) {
             throw new Error(error.message);
