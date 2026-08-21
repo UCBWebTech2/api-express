@@ -6,7 +6,7 @@ const options = {
         openapi: '3.0.0',
         info: {
             title: 'API de Gestión de Películas - Sakila (PostgreSQL)',
-            version: '1.0.0',
+            version: '1.0.1',
             description: 'Documentación de la API de películas',
         },
         servers: [
