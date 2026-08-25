@@ -1,6 +1,15 @@
 const path = require('path');
 const swaggerJSDoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
+const fs = require('fs');
+
+const routesPath = path.join(__dirname, '..', 'routes');
+const routeFiles = fs
+    .readdirSync(routesPath)
+    .filter(file => file.endsWith('.js'))
+    .map(file => path.join(routesPath, file));
+
+
 const options = {
     definition: {
         openapi: '3.0.0',
@@ -16,7 +25,7 @@ const options = {
         },
         ],
     },
-    apis: [path.join(__dirname, '..', 'routes', '*.js')], // Rutas donde están los endpoints
+    apis: routeFiles, // Rutas donde están los endpoints
 };
 
 const swaggerSpec = swaggerJSDoc(options);
